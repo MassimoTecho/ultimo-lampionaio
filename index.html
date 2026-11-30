@@ -2,9 +2,15 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<style>:root{padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lampionaio">
+<meta name="theme-color" content="#0e1530">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<style>body{margin:0}[hidden]{display:none!important}</style>
 <title>L'Ultimo Lampionaio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Inter:wght@500;700&display=swap">
@@ -15,29 +21,29 @@
 html,body{height:100%}
 body{background:var(--night);color:var(--ink);font-family:var(--body);overflow:hidden;touch-action:none;
 user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#app{height:100%;box-sizing:border-box;display:flex;flex-direction:column;
-padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:8px}
-#stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center}
-canvas{display:block;position:absolute;border-radius:10px}
-#menu{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;
-text-align:center;background:rgba(14,21,48,.9);padding:12px;overflow:auto;touch-action:pan-y}
+#app{position:fixed;inset:0;touch-action:none}
+#stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;position:absolute}
+#probe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+#menu{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;
+text-align:center;background:rgba(14,21,48,.9);padding:12px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));overflow:auto;touch-action:pan-y}
+#menu #tip{color:var(--lamp)}
+@media (pointer:coarse){#menu .kb{display:none}}
+@media (max-height:440px){#menu{gap:6px}#menu h1{font-size:30px}#menu p{max-width:62ch;font-size:12px;line-height:1.35}#go{padding:8px 24px}}
 h1{font-family:var(--disp);font-size:clamp(30px,8vw,52px);color:var(--lamp);margin:0;line-height:1;text-wrap:balance}
 #menu p{margin:0;max-width:44ch;color:var(--dim);line-height:1.45;font-size:13px}
 #go{font:700 16px var(--body);background:var(--lamp);color:var(--night);border:0;border-radius:8px;padding:12px 28px}
-#pad{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px}
-.group{display:flex;gap:8px}
-.btn{width:66px;height:66px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--ink);
-font:700 22px var(--body);display:flex;align-items:center;justify-content:center;padding:0;touch-action:none}
-.btn.small{font-size:12px}
-.btn.on{background:var(--line);border-color:var(--lamp)}
-#mus{pointer-events:auto;font:700 11px var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:8px 10px;white-space:nowrap}
+.stick{position:fixed;z-index:2;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;pointer-events:none;
+border:2px solid rgba(233,238,252,.35);background:rgba(14,21,48,.28);opacity:.6}
+.stick.on{opacity:1;border-color:var(--lamp)}
+.stick i{position:absolute;left:30px;top:30px;width:48px;height:48px;border-radius:50%;background:rgba(233,238,252,.5)}
+.stick.on i{background:var(--lamp)}
+.stick span{position:absolute;left:50%;transform:translateX(-50%);font:700 9px var(--body);color:var(--ink);white-space:nowrap;text-shadow:0 1px 2px #000}
+.stick .up{top:6px}.stick .low{bottom:6px}
+#sl{left:calc(env(safe-area-inset-left,0px) + 80px);top:calc(100% - 80px - env(safe-area-inset-bottom,0px))}
+#sr{left:calc(100% - 80px - env(safe-area-inset-right,0px));top:calc(100% - 80px - env(safe-area-inset-bottom,0px))}
+#mus{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom,0px));font:700 11px var(--body);background:rgba(24,33,63,.75);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:6px 10px;white-space:nowrap}
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
-@media (orientation:landscape) and (max-height:520px){
- #app{padding-block:4px}
- #pad{position:fixed;left:0;right:0;bottom:0;pointer-events:none;
- padding:0 max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
- .btn{pointer-events:auto;opacity:.65;width:60px;height:60px}
-}
 </style>
 </head>
 <body>
@@ -48,43 +54,56 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
    <h1 id="mt">L'Ultimo Lampionaio</h1>
    <p id="mp">A Borgo Cinereo i lampioni si sono spenti e i dormienti escono da terra. Riaccendi i lampioni e ferma il Campanaro. Il mantello ti salva da un colpo: il secondo è fatale.</p>
    <button id="go" type="button">Inizia</button>
-   <p>Tastiera: frecce per muoverti, Spazio per saltare, X per lanciare.</p>
+   <p>Pollice sinistro: cammina. Pollice destro: su per saltare, di lato per lanciare (tocco rapido: lancio in avanti).</p>
+   <p class="kb">Tastiera: frecce per muoverti, Spazio per saltare, X per lanciare.</p>
+   <p id="tip" hidden>Per lo schermo intero: tocca Condividi, poi «Aggiungi a Home» e apri il gioco dall'icona.</p>
   </div>
  </div>
- <div id="pad">
-  <div class="group">
-   <button class="btn" data-k="left" aria-label="Sinistra">◀</button>
-   <button class="btn" data-k="right" aria-label="Destra">▶</button>
-  </div>
-  <button id="mus" type="button" aria-pressed="true">♪ Musica sì</button>
-  <div class="group">
-   <button class="btn small" data-k="fire">LANCIA</button>
-   <button class="btn small" data-k="jump">SALTA</button>
-  </div>
- </div>
+ <div class="stick" id="sl"><i></i></div>
+ <div class="stick" id="sr"><i></i><span class="up">SALTA ▲</span><span class="low">◀ LANCIA ▶</span></div>
+ <button id="mus" type="button" aria-pressed="true">♪ Musica sì</button>
+ <div id="probe"></div>
 </div>
 <script>
 const cv=document.getElementById('c'),g=cv.getContext('2d'),stage=document.getElementById('stage'),menu=document.getElementById('menu');
-const H=270,GY=222,LEN=2900,ARENA=2500;let W=400;
+const H=270,GY=222,LEN=2900,ARENA=2500;let W=400,SL=0,SR=0,ST=0;
 function resize(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;
- W=Math.round(Math.max(300,Math.min(560,H*r.width/r.height)));const s=Math.min(r.width/W,r.height/H),d=Math.min(devicePixelRatio||1,3);
+ W=Math.round(Math.max(300,Math.min(680,H*r.width/r.height)));const s=Math.min(r.width/W,r.height/H),d=Math.min(devicePixelRatio||1,3);
+ /* margini di sicurezza (notch) in unità di gioco, per il pannello in alto */
+ const cs=getComputedStyle(document.getElementById('probe')),gx=(r.width-W*s)/2,gy=(r.height-H*s)/2,inset=(v,gap)=>Math.max(0,(parseFloat(v)||0)-gap)/s;
+ SL=inset(cs.paddingLeft,gx);SR=inset(cs.paddingRight,gx);ST=inset(cs.paddingTop,gy);
  cv.style.width=W*s+'px';cv.style.height=H*s+'px';cv.width=Math.round(W*s*d);cv.height=Math.round(H*s*d);
  g.setTransform(cv.width/W,0,0,cv.height/H,0,0);g.imageSmoothingQuality="high"}
 new ResizeObserver(resize).observe(stage);
 
-const keys={left:0,right:0,jump:0,fire:0},pointers=new Map(),held={};
-function sync(){for(const k in keys){keys[k]=(held[k]||[...pointers.values()].includes(k))?1:0}
- document.querySelectorAll('.btn').forEach(b=>b.classList.toggle('on',!!keys[b.dataset.k]))}
-const under=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('.btn')?.dataset.k||null;
-const pad=document.getElementById('pad');
-pad.addEventListener('pointerdown',e=>{e.preventDefault();e.target.releasePointerCapture?.(e.pointerId);const k=under(e);pointers.set(e.pointerId,k);press(k);sync()});
-addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const k=under(e);if(k!==pointers.get(e.pointerId)){pointers.set(e.pointerId,k);press(k);sync()}});
-['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{pointers.delete(e.pointerId);sync()}));
+const keys={left:0,right:0,jump:0,fire:0},held={},touch={left:0,right:0,fire:0};let aim=0;
+function sync(){for(const k in keys)keys[k]=(held[k]||touch[k])?1:0}
+/* due joystick: nascono dove appoggi il pollice, uno per metà schermo */
+const R0=46,DEAD=14,sticks={l:{el:document.getElementById('sl')},r:{el:document.getElementById('sr')}};
+function moveStick(s,x,y){let dx=x-s.x,dy=y-s.y;const m=Math.hypot(dx,dy);
+ if(m>R0){s.x+=dx*(1-R0/m);s.y+=dy*(1-R0/m);dx=x-s.x;dy=y-s.y;s.el.style.left=s.x+'px';s.el.style.top=s.y+'px'}
+ s.el.firstElementChild.style.transform='translate('+dx+'px,'+dy+'px)';if(m>DEAD)s.used=true;
+ if(s===sticks.l){touch.left=dx<-DEAD?1:0;touch.right=dx>DEAD?1:0}
+ else{const side=Math.abs(dx)>DEAD+4&&Math.abs(dx)>-dy*.5?Math.sign(dx):0;
+  if(side&&side!==aim)press('fire');aim=side;touch.fire=side?1:0;
+  const up=dy<-DEAD-4&&-dy>Math.abs(dx)*.5;if(up&&!s.up)press('jump');s.up=up}
+ sync()}
+function endStick(s,tap){if(s.id===undefined)return;
+ if(tap&&s===sticks.r&&!s.used&&performance.now()-s.t<300)press('fire');
+ s.id=undefined;s.up=false;s.el.classList.remove('on');s.el.style.left=s.el.style.top='';s.el.firstElementChild.style.transform='';
+ if(s===sticks.l)touch.left=touch.right=0;else{touch.fire=0;aim=0}sync()}
+document.getElementById('app').addEventListener('pointerdown',e=>{if(!running||!menu.hidden||e.target.closest('button'))return;e.preventDefault();
+ const s=e.clientX<innerWidth/2?sticks.l:sticks.r;if(s.id!==undefined)return;
+ Object.assign(s,{id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),used:false,up:false});
+ s.el.classList.add('on');s.el.style.left=s.x+'px';s.el.style.top=s.y+'px';moveStick(s,s.x,s.y)});
+addEventListener('pointermove',e=>{for(const s of [sticks.l,sticks.r])if(s.id===e.pointerId)moveStick(s,e.clientX,e.clientY)});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>{for(const s of [sticks.l,sticks.r])if(s.id===e.pointerId)endStick(s,n==='pointerup')}));
+function releaseAll(){endStick(sticks.l);endStick(sticks.r);for(const k in held)held[k]=0;sync()}
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const map={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyZ:'jump',KeyX:'fire',KeyJ:'fire'};
 addEventListener('keydown',e=>{const k=map[e.code];if(!k||!running)return;e.preventDefault();if(!e.repeat)press(k);held[k]=1;sync()});
 addEventListener('keyup',e=>{const k=map[e.code];if(k){held[k]=0;sync()}});
-addEventListener('blur',()=>{pointers.clear();for(const k in held)held[k]=0;sync()});
+addEventListener('blur',releaseAll);
 let jumpQ=0,fireQ=0;
 function press(k){if(k==='jump')jumpQ=.12;if(k==='fire')fireQ=.12}
 
@@ -128,12 +147,12 @@ function burst(x,y,c,n=8){for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.
 /* restituisce true se il giocatore è morto: chi chiama deve interrompere il frame */
 function hurt(){if(p.inv>0)return false;if(p.cloak){p.cloak=false;p.inv=1.6;p.vy=-170;p.ground=false;p.x-=p.f*14;burst(p.x,p.y-18,'#c8455a',14);beep(300,.25,'sawtooth',90);return false}die();return true}
 function die(){lives--;beep(220,.7,'sawtooth',40);if(lives<=0)end(false);else respawn()}
-function end(win){running=false;document.getElementById('mt').textContent=win?'Borgo Cinereo è salvo':'La notte ha vinto';
+function end(win){running=false;releaseAll();document.getElementById('mt').textContent=win?'Borgo Cinereo è salvo':'La notte ha vinto';
  document.getElementById('mp').textContent=(win?'Hai riacceso l\'ultimo lampione. ':'I lampioni restano spenti. ')+'Punti: '+score+'. Lampioni accesi: '+lamps.filter(l=>l.lit).length+' su 4.';
  document.getElementById('go').textContent='Gioca ancora';menu.hidden=false}
 
 function update(dt){time+=dt;jumpQ-=dt;fireQ-=dt;p.inv-=dt;p.cd-=dt;
- const dir=keys.right-keys.left;if(dir)p.f=dir;p.vx=dir*95;
+ const dir=keys.right-keys.left;if(dir)p.f=dir;if(aim)p.f=aim;p.vx=dir*95;
  if(jumpQ>0&&p.ground){p.vy=-305;p.ground=false;jumpQ=0;beep(260,.1,'square',520)}
  if((fireQ>0||keys.fire)&&p.cd<=0){fireQ=0;const oil=p.w==='oil';p.cd=oil?.55:.3;
   shots.push({x:p.x+p.f*9,y:p.y-18,vx:p.f*(oil?150:260),vy:oil?-160:0,oil,l:oil?2:.9});beep(oil?180:700,.06,'triangle',oil?90:1000)}
@@ -314,12 +333,13 @@ function drawWorld(){const a=camX-40,b=camX+W+40;
 
 function panel(x,y,w){box(g,x,y,w,19,9.5,'rgba(9,11,34,.72)')}
 function txt(t,x,y,c='#e9eefc',a='left',s=10){g.font='700 '+s+'px Inter,sans-serif';g.textAlign=a;g.fillStyle='rgba(0,0,0,.6)';g.fillText(t,x+.7,y+.9);g.fillStyle=c;g.fillText(t,x,y)}
-function drawHud(){panel(6,5,88);txt('PUNTI '+score,15,18);panel(W*.36-31,5,62);
+function drawHud(){g.save();g.translate(0,ST);g.save();g.translate(SL,0);panel(6,5,88);txt('PUNTI '+score,15,18);g.restore();panel(W*.36-31,5,62);
  for(let i=0;i<3;i++){const x=W*.36-18+i*18;if(i<lives)glow(x,14.5,11,.8);box(g,x-4,10,8,10,3,i<lives?'#ffd877':'#333a66');g.fillStyle='#8a6a34';g.fillRect(x-5,9,10,2)}
- const t=(p.w==='oil'?'OLIO':'SCINTILLA')+(p.cloak?' · MANTELLO':' · NIENTE MANTELLO');g.font='700 8.5px Inter,sans-serif';const tw=g.measureText(t).width||110;panel(W-tw-24,5,tw+18);txt(t,W-15,18,p.cloak?'#ffd877':'#ff8a96','right',8.5);
+ const t=(p.w==='oil'?'OLIO':'SCINTILLA')+(p.cloak?' · MANTELLO':' · NIENTE MANTELLO');g.font='700 8.5px Inter,sans-serif';const tw=g.measureText(t).width||110;panel(W-SR-tw-24,5,tw+18);txt(t,W-SR-15,18,p.cloak?'#ffd877':'#ff8a96','right',8.5);
  if(boss.on&&boss.hp>0){txt('IL CAMPANARO',W/2,37,'#ffe9b0','center',9);box(g,W/2-73,41,146,9,4.5,'#0b0a1e');box(g,W/2-71,43,Math.max(5,boss.hp*7.1),5,2.5,vgrad(g,43,48,'#ff7a8a','#a51f45'))}
  else if(boss.hp<=0)txt("Accendi l'ultimo lampione!",W/2,44,'#ffd877','center',12);
  else if(running&&p.x<260)txt('Vai a destra →',W/2,46,'#c3ccf5','center',11);
+ g.restore();
  if(paused){g.fillStyle='rgba(5,7,24,.6)';g.fillRect(0,0,W,H);txt('PAUSA · tocca per riprendere',W/2,H/2,'#ffd877','center',13)}}
 
 function draw(){drawSky();tile(FAR,640,.14);tile(MID,720,.34);
@@ -341,10 +361,13 @@ let last=0;
 function loop(t){const dt=Math.max(0,Math.min(.033,(t-last)/1000||0));last=t;if(running&&!paused)update(dt);draw();requestAnimationFrame(loop)}
 document.getElementById('go').addEventListener('click',e=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(_){}
  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+ /* schermo intero dove il browser lo consente (Android, PC); su iPhone serve l'icona in Home */
+ try{if(matchMedia('(pointer:coarse)').matches)document.documentElement.requestFullscreen?.().catch(()=>{})}catch(_){}
  newGame();step=0;nextT=0;running=true;paused=false;menu.hidden=true;e.target.blur()});
+if(/iPhone|iPod/.test(navigator.userAgent||'')&&!navigator.standalone)document.getElementById('tip').hidden=false;
 document.getElementById('mus').addEventListener('click',e=>{musicOn=!musicOn;const b=e.currentTarget;b.textContent=musicOn?'♪ Musica sì':'♪ Musica no';b.setAttribute('aria-pressed',musicOn);
  if(musBus)musBus.gain.value=musicOn?1:0;try{ac&&ac.resume()}catch(_){}b.blur()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)paused=true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){paused=true;releaseAll()}});
 stage.addEventListener('pointerdown',()=>{if(paused){paused=false;try{ac&&ac.resume()}catch(_){}}});
 newGame();resize();requestAnimationFrame(loop);
 </script>
