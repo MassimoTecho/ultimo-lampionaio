@@ -1,0 +1,16 @@
+{
+ "name": "L'Ultimo Lampionaio",
+ "short_name": "Lampionaio",
+ "start_url": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#0e1530",
+ "theme_color": "#0e1530",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
